@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ישיבת צביה אלישיב לוד - רישום</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Google Font (Assistant) -->
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Assistant', sans-serif;
+        }
+        .pattern-grid-lg {
+            background-image: linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Icons components (Inline SVG to avoid external dependencies)
+        const BookOpen = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        );
+        const Menu = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        );
+        const X = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        );
+        const GraduationCap = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        );
+        const Users = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        );
+        const Phone = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        );
+        const MapPin = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        );
+        const ChevronDown = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="6 9 12 15 18 9"/></svg>
+        );
+        const ChevronUp = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="18 15 12 9 6 15"/></svg>
+        );
+
+        // Accordion Item Component
+        const AccordionItem = ({ question, answer }) => {
+            const [isOpen, setIsOpen] = useState(false);
+
+            return (
+                <div className="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-100 transition-all hover:shadow-md">
+                    <button
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="w-full px-6 py-4 text-right flex justify-between items-center focus:outline-none bg-white hover:bg-gray-50 transition"
+                    >
+                        <span className={`font-semibold text-lg ${isOpen ? 'text-blue-800' : 'text-gray-800'}`}>
+                            {question}
+                        </span>
+                        <span className={`transform transition-transform duration-200 text-gray-400 ${isOpen ? 'rotate-180' : ''}`}>
+                            {isOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                        </span>
+                    </button>
+                    
+                    <div 
+                        className={`transition-all duration-300 ease-in-out overflow-hidden ${
+                            isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                        }`}
+                    >
+                        <div className="px-6 pb-6 text-gray-600 border-t border-gray-100 pt-4 bg-gray-50/50">
+                            {answer}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Main App Component
+        const YeshivaLandingPage = () => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+            // FAQ Data
+            const faqData = [
+                {
+                    question: "1. האם ניתן לתאם ביקור בישיבה בתאריך אחר?",
+                    answer: "מומלץ ליצור קשר עם מזכירות הישיבה לבדיקת אפשרות לתיאום פרטני במידה ולא מתאפשר להגיע במועדים שפורסמו."
+                },
+                {
+                    question: "2. ערב הורים - האם זה עם הילדים?",
+                    answer: "לא, ערב ההורים מיועד להורים בלבד, ללא נוכחות הילדים."
+                },
+                {
+                    question: "3. אם אני לא יכול להגיע לערב הורים, האם זה מהווה בעיה?",
+                    answer: "כדאי ורצוי מאוד להגיע לערב הורים על מנת להתרשם מהישיבה, מהצוות ומהתוכניות החינוכיות, אך זה לא חובה ואינו מהווה בעיה בתהליך הרישום."
+                },
+                {
+                    question: "4. מה כתובת הישיבה?",
+                    answer: "הישיבה ממוקמת ברחוב כצנלסון 4, לוד."
+                },
+                {
+                    question: "5. איפה מתאמים שעה לראיון?",
+                    answer: "שעה לראיון מתאמים דרך מערכת 'הרישומון'. שימו לב: האפשרות לתיאום השעה נפתחת בסמוך לתאריך הראיונות, ותקבלו על כך הודעה מסודרת דרך המערכת."
+                },
+                {
+                    question: "6. היכן נמצא הקישור לרישומון?",
+                    answer: "הקישור לרישומון נמצא בתיאור קבוצת הוואטסאפ או נשלח בהודעות הרישום."
+                },
+                {
+                    question: "7. האם הילדים מגיעים לראיון לבד או עם אחד ההורים?",
+                    answer: "הילדים נכנסים לראיון לבד, ללא ליווי הורים בחדר הראיונות."
+                },
+                {
+                    question: "8. למי פונים במקרה של בעיות טכניות מול הרישומון?",
+                    answer: "לכל בעיה טכנית יש לפנות למזכירות הישיבה בטלפונים: 08-9254894 או 058-4924418."
+                },
+                {
+                    question: "9. איפה מתקיימים הראיונות?",
+                    answer: "הראיונות מתקיימים פיזית במתחם הישיבה."
+                },
+                {
+                    question: "10. לא הצלחנו להשתבץ לראיונות היום. יהיו עוד ראיונות?",
+                    answer: "בדרך כלל נקבעים מועדים נוספים בהתאם לצורך. יש לעקוב אחר ההודעות או ליצור קשר עם המזכירות."
+                },
+                {
+                    question: "11. מהם סדרי ההגעה ביום הראיונות?",
+                    answer: "הכניסה לישיבה דרך השער הראשי ברחוב כצנלסון 4. יש להישמע להנחיות הצוות במקום שיכוון אתכם לחדרי ההמתנה והראיונות."
+                },
+                {
+                    question: "12. כמה זמן נמשך הראיון בערך?",
+                    answer: "משך הראיון משתנה מתלמיד לתלמיד, אך לרוב אורך כ-15 עד 20 דקות."
+                },
+                {
+                    question: "13. האם צריך להביא משהו לראיון?",
+                    answer: "יש להביא תעודת זהות של ההורים (כולל ספח בו רשום הילד), תעודה אחרונה מבית הספר, וכל מסמך רלוונטי נוסף שנתבקשתם להביא."
+                },
+                {
+                    question: "14. מתי ואיך בוחרים חברים לחדר/כיתה?",
+                    answer: "תהליך בחירת החברים נעשה בשלב מאוחר יותר, לאחר הקבלה. יישלח אליכם שאלון מסודר בנושא."
+                },
+                {
+                    question: "15. מתי מקבלים תשובה לאחר הראיון?",
+                    answer: "תשובות נשלחות בדרך כלל מספר שבועות לאחר סיום סבב הראיונות. הודעה מדויקת תתקבל מהישיבה."
+                },
+                {
+                    question: "16. מידע לגבי מבחנים (מיפוי)",
+                    answer: "מבחני מיפוי נערכים לתלמידים שהתקבלו לישיבה. המבחנים בודקים רמה לימודית לצורך שיבוץ. הילדים מגיעים למבחנים עצמאית. פרטים על מועד ואורך המבחן יימסרו בהמשך."
+                },
+                {
+                    question: "17. האם יש חדר אוכל ומה עלות ההזנה?",
+                    answer: "כן, יש חדר אוכל בישיבה המגיש ארוחות חמות. עלות ההזנה ומסלולי התשלום יימסרו בתיק הרישום."
+                },
+                {
+                    question: "18. איך נעשה רישום להשאלת ספרים?",
+                    answer: "הרישום לפרויקט השאלת ספרים מתבצע בנפרד, בדרך כלל לקראת סוף שנת הלימודים הנוכחית. תקבלו טופס ייעודי לכך."
+                },
+                {
+                    question: "19. מה גובה שכר הלימוד?",
+                    answer: "השנה שכר הלימוד עומד על כ-2,011 ש\"ח (הסכום עשוי להשתנות בהתאם לחוזר מנכ\"ל משרד החינוך)."
+                },
+                {
+                    question: "20. איך מצטרפים לקבוצת הוואטסאפ למצטרפים?",
+                    answer: "קישור להצטרפות לקבוצת 'מצטרפים לישיבה' נשלח לנרשמים או נמצא אצל רכזי הרישום."
+                }
+            ];
+
+            return (
+                <div className="min-h-screen bg-gray-50 text-gray-800 font-sans" dir="rtl">
+                
+                {/* Top Bar - BSD */}
+                <div className="bg-white border-b px-6 py-1 text-sm text-gray-500 flex justify-between">
+                    <span>בס"ד</span>
+                    <span>ישיבת צביה אלישיב, לוד</span>
+                </div>
+
+                {/* Navbar */}
+                <nav className="bg-white shadow-md sticky top-0 z-50">
+                    <div className="container mx-auto px-6 py-4">
+                    <div className="flex justify-between items-center">
+                        <div className="text-2xl font-bold text-blue-900 flex items-center gap-2">
+                        <BookOpen className="w-8 h-8 text-orange-500" />
+                        <span>צביה אלישיב</span>
+                        </div>
+                        
+                        {/* Desktop Menu */}
+                        <div className="hidden md:flex space-x-8 space-x-reverse items-center">
+                        <a href="#about" className="hover:text-blue-700 font-medium transition">אודות הישיבה</a>
+                        <a href="#faq" className="hover:text-blue-700 font-medium transition">שאלות ותשובות</a>
+                        <a href="#contact" className="hover:text-blue-700 font-medium transition">צור קשר</a>
+                        <button className="bg-blue-900 text-white px-6 py-2 rounded-full font-bold hover:bg-blue-800 transition shadow-lg">
+                            להרשמה לרישומון
+                        </button>
+                        </div>
+
+                        {/* Mobile Menu Button */}
+                        <button className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+                        {isMenuOpen ? <X /> : <Menu />}
+                        </button>
+                    </div>
+                    </div>
+
+                    {/* Mobile Dropdown */}
+                    {isMenuOpen && (
+                    <div className="md:hidden bg-white border-t p-4 flex flex-col space-y-4 shadow-lg">
+                        <a href="#about" className="block text-gray-700" onClick={() => setIsMenuOpen(false)}>אודות הישיבה</a>
+                        <a href="#faq" className="block text-gray-700" onClick={() => setIsMenuOpen(false)}>שאלות ותשובות</a>
+                        <a href="#contact" className="block text-gray-700" onClick={() => setIsMenuOpen(false)}>צור קשר</a>
+                        <button className="w-full bg-blue-900 text-white px-4 py-2 rounded-lg">להרשמה לרישומון</button>
+                    </div>
+                    )}
+                </nav>
+
+                {/* Hero Section */}
+                <header className="bg-gradient-to-br from-blue-900 via-blue-800 to-blue-600 text-white py-20 px-6 text-center relative overflow-hidden">
+                    <div className="absolute inset-0 opacity-10 pattern-grid-lg"></div>
+                    <div className="container mx-auto relative z-10">
+                    <h1 className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">ברוכים הבאים לישיבת צביה אלישיב</h1>
+                    <p className="text-xl md:text-2xl mb-10 text-blue-100 max-w-2xl mx-auto">
+                        מגדלים דור של תורה, מצוינות ודרך ארץ.
+                        הצטרפו למשפחת הישיבה בלוד.
+                    </p>
+                    <div className="flex flex-col sm:flex-row justify-center gap-4">
+                        <a href="#faq" className="bg-white text-blue-900 px-8 py-3 rounded-full font-bold hover:bg-gray-100 transition shadow-lg">
+                        מידע לנרשמים
+                        </a>
+                        <a href="#contact" className="bg-orange-500 text-white px-8 py-3 rounded-full font-bold hover:bg-orange-600 transition shadow-lg">
+                        יצירת קשר
+                        </a>
+                    </div>
+                    </div>
+                </header>
+
+                {/* About Highlights */}
+                <section id="about" className="py-16 bg-white">
+                    <div className="container mx-auto px-6">
+                    <div className="grid md:grid-cols-3 gap-8 text-center">
+                        <div className="p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition">
+                        <div className="w-16 h-16 bg-blue-100 text-blue-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <BookOpen size={32} />
+                        </div>
+                        <h3 className="text-xl font-bold mb-2">תורת חיים</h3>
+                        <p className="text-gray-600">לימוד מעמיק וחיבור למסורת מתוך שמחה ואהבת תורה.</p>
+                        </div>
+                        <div className="p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition">
+                        <div className="w-16 h-16 bg-blue-100 text-blue-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <GraduationCap size={32} />
+                        </div>
+                        <h3 className="text-xl font-bold mb-2">מצוינות לימודית</h3>
+                        <p className="text-gray-600">שאיפה למצוינות בכל המקצועות והכנה מיטבית לבגרויות ולחיים.</p>
+                        </div>
+                        <div className="p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition">
+                        <div className="w-16 h-16 bg-blue-100 text-blue-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <Users size={32} />
+                        </div>
+                        <h3 className="text-xl font-bold mb-2">אווירה משפחתית</h3>
+                        <p className="text-gray-600">יחס אישי לכל תלמיד, פעילויות חברתיות וגיבוש כיתתי.</p>
+                        </div>
+                    </div>
+                    </div>
+                </section>
+
+                {/* FAQ Section */}
+                <section id="faq" className="py-16 bg-blue-50">
+                    <div className="container mx-auto px-4 md:px-6 max-w-4xl">
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl font-bold text-gray-900 mb-4">שאלות ותשובות לרישום</h2>
+                        <p className="text-gray-600">כל מה שרציתם לדעת לקראת ההרשמה לישיבה</p>
+                    </div>
+
+                    <div className="space-y-4">
+                        {faqData.map((item, index) => (
+                        <AccordionItem key={index} question={item.question} answer={item.answer} />
+                        ))}
+                    </div>
+                    </div>
+                </section>
+
+                {/* Contact Section */}
+                <section id="contact" className="py-16 bg-white text-center">
+                    <div className="container mx-auto px-6">
+                    <h2 className="text-3xl font-bold text-gray-900 mb-12">יצירת קשר</h2>
+                    
+                    <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                        <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
+                        <div className="flex flex-col items-center">
+                            <div className="w-12 h-12 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mb-4">
+                            <Phone />
+                            </div>
+                            <h3 className="text-xl font-bold mb-4">מזכירות הישיבה</h3>
+                            <p className="text-gray-600 mb-2">לכל בעיה טכנית מול הרישומון או שאלות נוספות:</p>
+                            <a href="tel:08-9254894" className="text-xl font-bold text-blue-900 hover:underline dir-ltr">08-9254894</a>
+                            <span className="text-gray-400 my-1">או</span>
+                            <a href="tel:058-4924418" className="text-xl font-bold text-blue-900 hover:underline dir-ltr">058-4924418</a>
+                        </div>
+                        </div>
+
+                        <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
+                        <div className="flex flex-col items-center">
+                            <div className="w-12 h-12 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mb-4">
+                            <MapPin />
+                            </div>
+                            <h3 className="text-xl font-bold mb-4">כתובת הישיבה</h3>
+                            <p className="text-gray-600 mb-4">רחוב כצנלסון 4, לוד</p>
+                            <div className="w-full h-32 bg-gray-200 rounded-lg mb-4 overflow-hidden relative">
+                                <iframe 
+                                    width="100%" 
+                                    height="100%" 
+                                    frameBorder="0" 
+                                    style={{border:0}}
+                                    src="https://maps.google.com/maps?q=כצנלסון+4+לוד&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                                    allowFullScreen
+                                ></iframe>
+                            </div>
+                            <a 
+                            href="https://waze.com/ul?q=ישיבת+צביה+אלישיב+לוד" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-blue-600 font-bold hover:underline"
+                            >
+                            נווט באמצעות Waze
+                            </a>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                </section>
+
+                {/* Footer */}
+                <footer className="bg-blue-900 text-white py-8 text-center">
+                    <div className="container mx-auto px-6">
+                    <p>© {new Date().getFullYear()} ישיבת צביה אלישיב לוד. כל הזכויות שמורות.</p>
+                    </div>
+                </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<YeshivaLandingPage />);
+    </script>
+</body>
+</html>
